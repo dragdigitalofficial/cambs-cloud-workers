@@ -14,12 +14,13 @@ const { atomicWrite, gitPushWithRetry } = require('./gh-common.cjs');
   const queue = JSON.parse(fs.readFileSync(queuePath, 'utf8'));
   const weekly = fs.existsSync(weeklyPath) ? JSON.parse(fs.readFileSync(weeklyPath, 'utf8')) : {};
 
-  // Check if weekly report is due (Monday >= 04:00 UTC and >= 6 days elapsed, OR >= 7 days elapsed)
+  // Check if weekly report is due (Monday >= 04:00 UTC and >= 5.5 days elapsed, >= 7 days elapsed, or forced)
   const now = new Date();
   const lastSent = Number(weekly.lastSentAt || 0);
   const daysSince = (Date.now() - lastSent) / 86400000;
   const isMondayDue = now.getUTCDay() === 1 && now.getUTCHours() >= 4 && daysSince >= 5.5;
-  const sendWeekly = !lastSent || daysSince >= 7 || isMondayDue;
+  const forceWeekly = process.env.FORCE_WEEKLY_REPORT === 'true';
+  const sendWeekly = forceWeekly || !lastSent || daysSince >= 7 || isMondayDue;
 
   const setOut = (k, v) => {
     if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `${k}=${v}\n`);

@@ -17,6 +17,11 @@ on:
         description: 'Max jobs per runner slot per cycle (default 30)'
         required: false
         default: '30'
+      force_weekly_report:
+        description: 'Force sending the weekly report email to admin@bamplify.io on this run'
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   prepare-shards:
@@ -49,6 +54,7 @@ jobs:
           STATE_REPO_DIR: _state
           WORKER_SLOTS: '4'
           MAX_JOBS_PER_SLOT: ${{ github.event.inputs.max_jobs_per_slot || '30' }}
+          FORCE_WEEKLY_REPORT: ${{ github.event.inputs.force_weekly_report || 'false' }}
         run: node scripts/gh-prepare.cjs
 
   scrape-and-enrich:
